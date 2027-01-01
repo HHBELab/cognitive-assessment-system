@@ -1,0 +1,5 @@
+# 保持第三方压缩库原始字节，避免行尾转换
+*.min.js -text
+*.js text=auto
+*.html text=auto
+*.md text=auto
