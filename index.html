@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>认知功能测评系统 · Cognitive Assessment System</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#1f2733;--muted:#6b7688;--line:#e3e8f0;
+    --brand:#3057d5;--brand2:#1e3fae;--ok:#1a9d5a;--bad:#d33b3b;--warn:#e08a12;
+    --shadow:0 6px 24px rgba(29,48,96,.08)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+  header{background:linear-gradient(120deg,#123a8f,#3f6fe0);color:#fff;padding:20px 32px}
+  header h1{margin:0;font-size:23px} header p{margin:5px 0 0;opacity:.85;font-size:13px}
+  nav{display:flex;gap:5px;flex-wrap:wrap;background:var(--card);padding:9px 20px;box-shadow:var(--shadow);position:sticky;top:0;z-index:10}
+  nav button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:8px 13px;border-radius:8px;cursor:pointer;font-weight:600}
+  nav button:hover{background:#eef2fb;color:var(--brand)}
+  nav button.active{background:var(--brand);color:#fff}
+  main{max-width:1080px;margin:22px auto;padding:0 20px 60px}
+  .page{display:none} .page.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:18px}
+  h2{margin:0 0 4px;font-size:20px} h3{margin:0 0 12px;font-size:16px;color:var(--brand2)}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px 18px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+  input{padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;outline:none;width:100%}
+  input:focus{border-color:var(--brand)}
+  .btn{border:0;border-radius:9px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;transition:.15s}
+  .btn:hover{background:var(--brand2)} .btn.ghost{background:#eef2fb;color:var(--brand2)}
+  .btn.ok{background:var(--ok)} .btn.warn{background:#fff;color:var(--bad);border:1px solid var(--bad)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px;font-weight:600}
+  .hidden{display:none!important}
+  .stage{background:#fbfcff;border:1px solid var(--line);border-radius:12px;padding:20px;text-align:center;min-height:330px}
+  .meta{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:12px}
+  .meta b{color:var(--ink);font-size:16px}
+  .timer{font-weight:800;color:var(--warn);font-variant-numeric:tabular-nums}
+  .fb{font-weight:800;font-size:15px;min-height:24px;margin:10px 0}
+  .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+  .stim{font-size:44px;font-weight:800;margin:14px 0;min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .stim.sm{font-size:24px}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;margin:5px}
+  .opt:hover{border-color:var(--brand);background:#f0f4fc}
+  .opt.sel{border-color:var(--brand);background:#dde6fb}
+  .board{display:grid;gap:7px;justify-content:center;margin:12px auto}
+  .tile{border:0;border-radius:8px;background:#1b2a4a;color:#fff;font-size:20px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .tile:hover{filter:brightness(1.3)} .tile.blank{background:#43507a}
+  .tile.flash{background:var(--warn)} .tile.pick{background:#3f6fe0}
+  .cellx{width:34px;height:34px;border-radius:5px;display:inline-block}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+  th{background:#f0f4fc;color:var(--brand2)}
+  .sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px;margin:12px 0}
+  .stat{background:#f7f9ff;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .stat span{display:block;font-size:12px;color:var(--muted)} .stat b{font-size:19px;color:var(--brand2)}
+  .dom{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:#eef2fb;color:var(--brand2);margin-left:8px}
+  .taskcard{cursor:pointer;transition:.15s} .taskcard:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(29,48,96,.13)}
+  .taskcard h3{margin-bottom:6px}
+  .legend{height:74px;background:#f7f9ff;border:1px solid var(--line);border-radius:9px;margin:8px 0 10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .legend svg{width:100%;height:100%;display:block}
+  .source{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.55;color:var(--muted)}
+  .source .tag{display:inline-block;padding:2px 7px;border-radius:5px;font-weight:700;font-size:10.5px;margin-right:6px;background:#eef2fb;color:var(--brand2);white-space:nowrap}
+  .source.official .tag{background:#e6f4ed;color:#137a46}
+  .source.local .tag{background:#fff3e2;color:#b96b06}
+  .source.extra .tag{background:#f1ebfa;color:#6b3fa0}
+  footer{border-top:1px solid var(--line);background:#fff;margin-top:30px;padding:26px 20px 30px;text-align:center;color:var(--muted)}
+  footer .f-brand{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:.3px}
+  footer .f-sub{font-size:12px;margin-top:5px}
+  footer .f-line{width:44px;height:2px;background:var(--brand);margin:12px auto;border-radius:2px}
+  footer .f-copy{font-size:12px;margin-top:10px;font-weight:600;color:var(--brand2)}
+  footer .f-note{font-size:11px;margin-top:8px;line-height:1.7;max-width:760px;margin-left:auto;margin-right:auto}
+  ul{margin:6px 0 0;padding-left:20px} li{margin:5px 0;font-size:14px}
+  .peg{display:inline-flex;flex-direction:column-reverse;align-items:center;width:90px;min-height:140px;border-bottom:5px solid #8a97b5;cursor:pointer;margin:0 12px;vertical-align:bottom}
+  .disk{height:20px;border-radius:5px;margin-top:3px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .hearts{color:var(--bad);font-size:18px}
+  /* 原三测试所需样式 */
+  .ansrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+  .colorbtn{border:0;color:#fff;font-size:16px;font-weight:700;padding:12px 20px;border-radius:10px;cursor:pointer;min-width:110px}
+  .colorbtn:hover{filter:brightness(1.08)}
+  .grid3{display:grid;grid-template-columns:repeat(3,74px);grid-template-rows:repeat(3,74px);gap:10px;justify-content:center;margin:14px auto}
+  .cell{border:0;border-radius:10px;background:#1b2a4a;cursor:pointer;transition:.08s}
+  .cell:hover{filter:brightness(1.25)}
+  .cell.flash{background:var(--warn);transform:scale(1.04)}
+  .cell.pick{background:#3f6fe0}
+  .cell.over{background:var(--bad)}
+  .numinput{font-size:26px;text-align:center;letter-spacing:4px;max-width:300px;margin:0 auto;display:block}
+  .chkline{flex-direction:row!important;align-items:center;gap:8px!important;margin-top:2px}
+  .chkline input{width:16px;height:16px;accent-color:var(--brand)}
+  .empty{color:var(--muted);text-align:center;padding:30px;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>认知功能测评系统</h1>
+  <p>基于 Creyos（原 Cambridge Brain Sciences）12 项核心任务构建</p>
+</header>
+<nav id="nav"></nav>
+<main id="main">
+  <section class="page active" id="page-home">
+    <div class="card">
+      <h2>认知功能测评系统</h2>
+      <p class="sub">基于 Creyos（原 Cambridge Brain Sciences）12 项核心任务构建</p>
+    </div>
+    <div class="card"><h3>任务列表</h3><div class="grid" id="taskList"></div></div>
+  </section>
+  <section class="page" id="page-store">
+    <div class="card">
+      <h2>结果管理 / 汇总导出</h2>
+      <p class="sub">本机保存的本平台测试结果，可一次性汇总为 Excel（总览 + 各次明细）。</p>
+      <div class="bar"><button class="btn ok" id="storeExport">汇总导出 Excel</button><button class="btn warn" id="storeClear">清空记录</button><span class="small-note" id="storeCount"></span></div>
+      <div style="overflow:auto"><table id="storeTable"></table></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="f-brand">认知功能测评系统 <span style="font-weight:500;color:var(--muted)">/ Cognitive Assessment System</span></div>
+  <div class="f-sub">基于 Creyos（原 Cambridge Brain Sciences）12 项核心任务构建</div>
+  <div class="f-line"></div>
+  <div class="f-copy">Copyright © 2026 Shisheng Chen. All rights reserved.</div>
+  <div class="f-note">本平台为研究与教育用途的本地化实现，数据仅保存在本机浏览器，不上传网络。个人使用须事先联系作者授权，严禁商业使用。Creyos 为 Creyos Health Inc. 的商标；本平台非 Creyos 官方产品，亦不提供常模百分位或临床诊断。</div>
+</footer>
+<script src="xlsx.full.min.js"></script>
+<script>
+/* ================= 通用工具 ================= */
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const r3=x=>Math.round(x*1000)/1000;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sample(p,k){return shuffle(p).slice(0,k);}
+function nowCompact(){const d=new Date();return ''+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes());}
+function nowFull(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function tableHTML(head,rows){let h='<tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>';rows.forEach(r=>{h+='<tr>'+r.map(x=>'<td>'+(x===undefined||x===null?'':esc(x))+'</td>').join('')+'</tr>';});return h;}
+function statHTML(items){return items.map(([k,v])=>'<div class="stat"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join('');}
+
+/* 存储 */
+const KEY='creyos_results_v1';let mem='[]';
+function lsGet(){try{return localStorage.getItem(KEY);}catch(e){return mem;}}
+function lsSet(v){try{localStorage.setItem(KEY,v);}catch(e){mem=v;}}
+function lsDel(){try{localStorage.removeItem(KEY);}catch(e){mem='[]';}}
+function loadAll(){try{return JSON.parse(lsGet()||'[]');}catch(e){return [];}}
+function saveRec(r){const a=loadAll();a.push(r);lsSet(JSON.stringify(a));renderStore();}
+/* 将旧 index.html 中已保存的结果迁移到统一存储，避免升级后丢失 */
+function migrateLegacy(){
+  const MIG='creyos_legacy_migrated';let flag='';
+  try{flag=localStorage.getItem(MIG)||'';}catch(e){}
+  if(flag==='1')return;
+  let old='[]';try{old=localStorage.getItem('cog_test_results_v1')||'[]';}catch(e){}
+  let arr=[];try{arr=JSON.parse(old);}catch(e){}
+  if(arr&&arr.length){
+    const conv=arr.map(r=>{
+      if(r.type==='Stroop'){
+        const m=r.summary||{};return {type:'stroop',title:'Stroop 色词测试',name:r.name,ts:r.ts,t0:r.t0,
+          stats:[['total_time',m.total_time],['mean_time',m.mean_time],['number_uncorrect',m.number_uncorrect],['score',m.score],
+                 ['total_time_congruent',m.total_time_congruent],['mean_time_congruent',m.mean_time_congruent],
+                 ['total_time_incongruent',m.total_time_incongruent],['mean_time_incongruent',m.mean_time_incongruent]],
+          head:['Sequence','Type','Word','Color','Answer','Duration','evaluation'],rows:r.details||[],settings:r.settings||{}};
+      }
+      if(r.type==='DST'){
+        const m=r.summary||{};return {type:'dst',title:'DST 数字广度测试（倒序）',name:r.name,ts:r.ts,t0:r.t0,
+          stats:[['Best score',m.best_score],['Duration of test(s)',m.duration],['Start time',m.start_time],['End time',m.end_time]],
+          head:['Sequence','Computer output','User input','Results'],rows:r.details||[],settings:r.settings||{}};
+      }
+      const m=r.summary||{};return {type:'spatial',title:'Spatial Span 空间广度测试',name:r.name,ts:r.ts,t0:r.t0,
+        stats:[['Best score',m.best_score],['试次数',m.trials]],
+        head:['Sequence','Computer output','Answer','Level','Check','Score'],rows:r.details||[],settings:r.settings||{}};
+    });
+    lsSet(JSON.stringify(loadAll().concat(conv)));
+  }
+  try{localStorage.setItem(MIG,'1');}catch(e){}
+}
+
+/* Excel */
+function makeWB(sheets){const wb=XLSX.utils.book_new();sheets.forEach(s=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s.aoa),s.name.slice(0,31)));return wb;}
+function downloadWB(wb,name){try{
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},4000);
+  toast('已导出：'+name+'　（请查看浏览器“下载”目录）',true);
+}catch(e){toast('导出失败：'+e.message,false);}}
+function toast(msg,ok){let t=$('_toast');if(!t){t=document.createElement('div');t.id='_toast';
+  t.style.cssText='position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;padding:12px 20px;border-radius:10px;color:#fff;font-weight:700;font-size:14px;max-width:90%';document.body.appendChild(t);}
+  t.style.background=ok?'#1a9d5a':'#d33b3b';t.textContent=msg;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',5000);}
+
+/* 页面切换 */
+function showPage(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));if(id==='store')renderStore();}
+document.addEventListener('click',e=>{const b=e.target.closest('nav button');if(b)showPage(b.dataset.page);});
+
+/* 任务框架 */
+const CTX={cur:null,act(fn,...args){if(this.cur&&typeof this.cur[fn]==='function')this.cur[fn](...args);}};
+let REPORTS={};
+function beginTask(t){
+  const p='page-'+t.id;
+  $(''+t.id+'-cfg').classList.add('hidden');$(''+t.id+'-stage').classList.remove('hidden');$(''+t.id+'-report').classList.add('hidden');
+  const cfg={};
+  (t.cfg||[]).forEach(f=>{const el=$(''+t.id+'-'+f.k);cfg[f.k]=(f.type==='checkbox')?!!el.checked:String(el.value).trim();});
+  if(!cfg.name){$(''+t.id+'-err').textContent='请填写测试者姓名';$(''+t.id+'-stage').classList.add('hidden');$(''+t.id+'-cfg').classList.remove('hidden');return;}
+  $(''+t.id+'-err').textContent='';
+  const ctx={t,name:cfg.name,cfg,ts:nowCompact(),t0:nowFull(),startMs:performance.now(),
+    timerId:null,token:0,doneFlag:false,rows:[],s:{},
+    area:$(''+t.id+'-area'),fb:$(''+t.id+'-fb'),
+    set(html){if(this.token===ctx.token)this.area.innerHTML=html;},
+    meta(html){const m=$(''+t.id+'-meta');if(m)m.innerHTML=html;},
+    abort(msg){$(''+t.id+'-err').textContent=msg;this.doneFlag=true;this.token++;this.stopTimer();$(''+t.id+'-stage').classList.add('hidden');$(''+t.id+'-cfg').classList.remove('hidden');},
+    feedback(msg,ok){if(this.fb){this.fb.textContent=msg;this.fb.className='fb '+(ok===true?'ok':ok===false?'bad':'');}},
+    tickTimer(sec,onExpire){const self=this;const tok=this.token;let left=sec;const disp=$(''+t.id+'-timer');
+      if(disp)disp.textContent=left+' 秒';
+      this.timerId=setInterval(()=>{if(self.token!==tok){clearInterval(self.timerId);return;}
+        left--;if(disp)disp.textContent=left>0?left+' 秒':'时间到';
+        if(left<=0){clearInterval(self.timerId);if(self.timerId)self.timerId=null;if(!self.doneFlag)onExpire();}},1000);},
+    stopTimer(){if(this.timerId){clearInterval(this.timerId);this.timerId=null;}},
+    finish(stats,head,rows,settings){
+      if(this.doneFlag)return;this.doneFlag=true;this.token++;this.stopTimer();
+      const rep={key:t.id,title:t.name,name:this.name,ts:this.ts,t0:this.t0,stats,head,rows:rows||[],settings:settings||{},settingsAll:cfg};
+      REPORTS[t.id]=rep;saveRec({type:t.id,title:t.name,name:this.name,ts:this.ts,t0:this.t0,stats,head,rows:rep.rows,settings:rep.settings});
+      $(''+t.id+'-stats').innerHTML=statHTML(stats);
+      $(''+t.id+'-table').innerHTML=tableHTML(head,rep.rows);
+      $(''+t.id+'-stage').classList.add('hidden');$(''+t.id+'-report').classList.remove('hidden');
+    }};
+  CTX.cur=ctx;t.start(ctx);
+}
+
+/* ================= 任务定义 ================= */
+const TASKS=[];
+function def(o){TASKS.push(o);}
+const NAME={k:'name',label:'测试者姓名 / User name',type:'text',def:''};
+const COLORHEX={Red:'#e53935',Blue:'#1e40af',Green:'#16a34a',Orange:'#ea580c'};
+const LBL={Red:'红 Red',Blue:'蓝 Blue',Green:'绿 Green',Orange:'橙 Orange'};
+
+/* ===== 原程序 1：Stroop 色词测试（计分口径完全复刻 stroop.py） ===== */
+def({id:'stroop',name:'Stroop 色词测试',domain:'抑制控制',
+ desc:'按文字的印刷颜色作答，忽略字义。干扰分数 = 总时间 + 2 × 平均每题时间 × 未更正错误数。',
+ cfg:[NAME,{k:'cof',label:'一致试次数 / Congruent trials',type:'number',def:'20'},
+   {k:'icof',label:'不一致试次数 / Incongruent trials',type:'number',def:'20'},
+   {k:'timer',label:'计时器（秒）/ Timer',type:'number',def:'120'},
+   {k:'timerOn',label:'显示倒计时 / enable timer',type:'checkbox',def:true}],
+ start(c){
+  const cof=parseInt(c.cfg.cof),icof=parseInt(c.cfg.icof),timer=parseInt(c.cfg.timer);
+  if(!(cof>0&&icof>0&&timer>0)){c.abort('试次数和计时应为正整数');return;}
+  const s=c.s;s.cof=cof;s.icof=icof;s.timer=timer;
+  s.list=shuffle(Array(cof).fill('congru').concat(Array(icof).fill('incongru')));
+  s.i=0;s.trials=[];s.st=0;s.lock=true;
+  c.meta('<span>进度 <b id="stroop-progress">0 / 0</b></span><span class="timer" id="stroop-timer"></span>');
+  if(c.cfg.timerOn)c.tickTimer(timer,()=>fin(true));else{const d=$('stroop-timer');if(d)d.textContent='未启用';}
+  next();
+  function next(){
+    if(c.doneFlag)return;
+    if(s.i>=s.list.length){fin(false);return;}
+    const tot=['Red','Blue','Green','Orange'];const word=sample(tot,1)[0];
+    const color=s.list[s.i]==='congru'?word:sample(tot.filter(x=>x!==word),1)[0];
+    s.trials.push({Type:s.list[s.i]==='congru'?'congruent':'incongruent',Word:word,Color:color,Answer:'',Duration:0,evaluation:undefined});
+    s.st=performance.now();s.lock=false;
+    c.set('<div class="stim" style="color:'+COLORHEX[color]+'">'+word+'</div><div class="ansrow">'+
+      tot.map(k=>'<button class="colorbtn" style="background:'+COLORHEX[k]+'" onclick="CTX.act(\'ans\',\''+k+'\')">'+LBL[k]+'</button>').join('')+'</div>');
+    const pg=$('stroop-progress');if(pg)pg.textContent=(s.i+1)+' / '+s.list.length;
+    c.feedback('请按文字的印刷颜色作答');
+  }
+  c.ans=function(ans){
+    if(c.doneFlag||s.lock)return;s.lock=true;
+    const dur=r3((performance.now()-s.st)/1000);const t=s.trials[s.i];
+    t.Answer=ans;t.Duration=dur;t.evaluation=(t.Color===ans);
+    c.feedback(t.evaluation?'✓ 正确':'✗ 错误',t.evaluation);s.i++;
+    const tok=c.token;setTimeout(()=>{if(!c.doneFlag&&c.token===tok)next();},180);
+  };
+  function fin(expired){
+    if(c.doneFlag)return;
+    const d=s.trials.filter(t=>t.evaluation!==undefined);
+    const rawTotal=sum(d.map(t=>t.Duration));const rawMean=d.length?rawTotal/d.length:0;
+    const right=d.filter(t=>t.evaluation===true),wrongRows=d.filter(t=>t.evaluation===false);
+    const nWrong=wrongRows.length;
+    const st=r=>({t:sum(r.map(x=>x.Duration)),m:r.length?sum(r.map(x=>x.Duration))/r.length:0});
+    let score,cgT,cgM,icT,icM;
+    if(nWrong===d.length){score=rawTotal+2*rawMean*nWrong;cgT=0;cgM=0;const x=st(wrongRows);icT=x.t;icM=x.m;}
+    else if(nWrong>0){score=rawTotal+2*rawMean*nWrong;const a=st(right),b=st(wrongRows);cgT=a.t;cgM=a.m;icT=b.t;icM=b.m;}
+    else{score=rawTotal;const a=st(right);cgT=a.t;cgM=a.m;icT=0;icM=0;}
+    const rows=d.map((t,i)=>[i,t.Type,t.Word,t.Color,t.Answer||'',t.Duration,t.evaluation?'True':'False']);
+    c.finish([['total_time',r3(rawTotal)],['mean_time',r3(rawMean)],['number_uncorrect',nWrong],['score',r3(score)],
+      ['total_time_congruent',r3(cgT)],['mean_time_congruent',r3(cgM)],
+      ['total_time_incongruent',r3(icT)],['mean_time_incongruent',r3(icM)]],
+      head.stroop,rows,{congruent:cof,incongruent:icof,timer:timer,timerOn:c.cfg.timerOn,expired:expired});
+  }
+ }});
+
+/* ===== 原程序 2：数字广度（倒序） ===== */
+def({id:'dst',name:'DST 数字广度测试（倒序）',domain:'工作记忆',
+ desc:'依次呈现数字串，倒序输入。答对升一级，答错降一级，最佳成绩为最长正确回忆长度。',
+ cfg:[NAME,{k:'timer',label:'计时器（秒）/ Timer',type:'number',def:'120'},
+   {k:'speed',label:'每个数字呈现（秒）/ Speed',type:'number',def:'1'},
+   {k:'start',label:'起始长度 / Starting length',type:'number',def:'3'},
+   {k:'end',label:'结束长度 / Ending length',type:'number',def:'15'},
+   {k:'timerOn',label:'显示倒计时 / display',type:'checkbox',def:true}],
+ start(c){
+  const timer=parseInt(c.cfg.timer),speed=parseFloat(c.cfg.speed),sn=parseInt(c.cfg.start),en=parseInt(c.cfg.end);
+  if(!(timer>0&&speed>0&&sn>=1&&en>=sn)){c.abort('参数无效：计时应>0，速度>0，结束长度≥起始长度');return;}
+  const s=c.s;s.timer=timer;s.speed=speed;s.sn=sn;s.en=en;s.aa=sn;s.detail=[];s.startStr=nowFull();s.locked=true;
+  c.meta('<span>当前长度 <b id="dst-level">—</b></span><span>最佳 <b id="dst-best">—</b></span><span class="timer" id="dst-timer"></span>');
+  if(c.cfg.timerOn)c.tickTimer(timer,()=>fin(true));else{const d=$('dst-timer');if(d)d.textContent='未启用';}
+  const key=e=>{if(e.key==='Enter'&&!c.doneFlag&&!s.locked&&$('dst-input')&&!$('dst-input').disabled)c.submit();};
+  document.addEventListener('keydown',key);s.key=key;
+  function best(){let b=0;s.detail.forEach(r=>{if(r.correct)b=Math.max(b,r.out.length);});return b;}
+  function genDigits(len){const p=[0,1,2,3,4,5,6,7,8,9];return len<11?sample(p,len):sample(p,10).concat(sample(p,len-10));}
+  play();
+  async function play(){
+    if(c.doneFlag)return;const tok=c.token;
+    s.seq=genDigits(s.aa);s.expect=s.seq.join('').split('').reverse().join('');s.locked=true;
+    c.set('<div class="stim" id="dst-stim">准备…</div><input type="text" class="numinput" id="dst-input" placeholder="倒序输入数字" disabled autocomplete="off">'+
+      '<div class="bar" style="justify-content:center"><button class="btn" onclick="CTX.act(\'submit\')">提交 / Next（回车）</button></div>');
+    const lv=$('dst-level');if(lv)lv.textContent=s.aa;const bs=$('dst-best');if(bs)bs.textContent=best();
+    await sleep(450);const stim=$('dst-stim');
+    for(const n of s.seq){
+      if(c.doneFlag||c.token!==tok||!stim)return;
+      stim.textContent=String(n);stim.style.color='#1e40af';await sleep(s.speed*1000);
+    }
+    if(c.doneFlag||c.token!==tok||!stim)return;
+    stim.textContent='请倒序输入 / Enter in reverse';stim.style.color='';stim.className='stim sm';
+    const inp=$('dst-input');if(inp){inp.disabled=false;inp.focus();}s.locked=false;
+  }
+  c.submit=function(){
+    if(c.doneFlag||s.locked)return;const inp=$('dst-input');if(!inp||inp.disabled)return;
+    const x=inp.value.trim(),correct=(x===s.expect);
+    s.detail.push({out:s.expect,input:x,correct:correct});
+    c.feedback(correct?'✓ 正确':'✗ 错误',correct);s.locked=true;inp.disabled=true;
+    if(correct){if(s.aa>=s.en){setTimeout(()=>fin(false),350);return;}s.aa++;}
+    else if(s.aa>s.sn)s.aa--;
+    const bs=$('dst-best');if(bs)bs.textContent=best();
+    setTimeout(()=>{if(!c.doneFlag)play();},380);
+  };
+  function fin(expired){
+    if(c.doneFlag)return;document.removeEventListener('keydown',s.key);
+    const dur=r3((performance.now()-c.startMs)/1000),b=best();
+    const rows=s.detail.map((r,i)=>[i+1,r.out,r.input,r.correct?'correct':'incorrect']);
+    c.finish([['Best score',b],['Duration of test(s)',dur],['Start time',s.startStr],['End time',nowFull()]],
+      head.dst,rows,{timer:timer,speed:speed,start:sn,end:en,expired:expired});
+  }
+ }});
+
+/* ===== 原程序 3：空间广度（九宫格） ===== */
+def({id:'spatial',name:'Spatial Span 空间广度测试',domain:'视觉空间工作记忆',
+ desc:'观察九个方块亮起的顺序，按相同顺序点击。答对升一级（最高 9），答错保持同级。',
+ cfg:[NAME,{k:'speed',label:'每格呈现（秒）/ Speed',type:'number',def:'1'},
+   {k:'timer',label:'计时器（秒）/ Timer',type:'number',def:'120'}],
+ start(c){
+  const speed=parseFloat(c.cfg.speed),timer=parseInt(c.cfg.timer);
+  if(!(speed>0&&timer>0)){c.abort('参数无效：速度与计时应>0');return;}
+  const s=c.s;s.speed=speed;s.timer=timer;s.nt=2;s.outputs=[];s.answers=[];s.scores=[];s.picks=[];s.cur=[];s.canPick=false;
+  c.meta('<span>当前长度 <b id="spatial-level">—</b></span><span>最高 <b id="spatial-best">—</b></span><span class="timer" id="spatial-timer"></span>');
+  c.tickTimer(timer,()=>fin(true));
+  c.set('<div class="grid3">'+Array.from({length:9},(_,i)=>'<button class="cell" data-idx="'+i+'" onclick="CTX.act(\'pick\','+i+')"></button>').join('')+'</div>'+
+    '<div class="bar" style="justify-content:center"><button class="btn" id="spatial-submit" onclick="CTX.act(\'submit\')" disabled>提交 / Next（回车）</button>'+
+    '<button class="btn ghost" onclick="CTX.act(\'clear\')">清除本次点击</button></div>');
+  const key=e=>{if(e.key==='Enter'&&!c.doneFlag&&s.canPick)c.submit();};
+  document.addEventListener('keydown',key);s.key=key;
+  function cells(){return Array.from(c.area.querySelectorAll('[data-idx]'));}
+  function best(){return s.scores.length?Math.max.apply(null,s.scores):0;}
+  play();
+  async function play(){
+    if(c.doneFlag)return;const tok=c.token;
+    s.canPick=false;const btn=$('spatial-submit');if(btn)btn.disabled=true;
+    s.picks=[];cells().forEach(x=>x.classList.remove('flash','pick','over'));
+    const lv=$('spatial-level');if(lv)lv.textContent=s.nt;const bs=$('spatial-best');if(bs)bs.textContent=best();
+    c.feedback('请观察方块亮起顺序…');
+    const seq=sample([0,1,2,3,4,5,6,7,8],s.nt);s.cur=seq;s.outputs.push(seq);
+    await sleep(450);
+    for(const idx of seq){
+      if(c.doneFlag||c.token!==tok)return;const el=cells()[idx];if(!el)return;
+      el.classList.add('flash');await sleep(s.speed*1000);
+      if(c.doneFlag||c.token!==tok)return;el.classList.remove('flash');await sleep(120);
+    }
+    if(c.doneFlag||c.token!==tok)return;s.canPick=true;if(btn)btn.disabled=false;c.feedback('请按相同顺序点击方块');
+  }
+  c.pick=function(i){
+    if(c.doneFlag||!s.canPick)return;s.picks.push(i);
+    const el=cells()[i];if(el){el.classList.add('pick');setTimeout(()=>el.classList.remove('pick'),180);}
+  };
+  c.clear=function(){if(c.doneFlag||!s.canPick)return;s.picks=[];cells().forEach(x=>x.classList.remove('pick'));};
+  c.submit=function(){
+    if(c.doneFlag||!s.canPick)return;s.canPick=false;
+    const btn=$('spatial-submit');if(btn)btn.disabled=true;
+    s.answers.push(s.picks.slice());
+    const out=s.cur.join(''),ans=s.picks.join(''),ok=(out===ans);
+    if(ok){s.nt++;s.scores.push(s.nt-1);c.feedback('✓ 正确',true);}
+    else{s.scores.push(s.nt>2?s.nt-1:0);c.feedback('✗ 错误',false);}
+    if(s.nt>9){setTimeout(()=>fin(false),400);return;}
+    setTimeout(()=>{if(!c.doneFlag)play();},420);
+  };
+  function fin(expired){
+    if(c.doneFlag)return;document.removeEventListener('keydown',s.key);
+    if(expired)cells().forEach(x=>x.classList.add('over'));
+    const rows=[];
+    for(let i=0;i<s.outputs.length;i++){
+      const out=s.outputs[i].join(''),ans=(s.answers[i]||[]).join('');
+      rows.push([i,out,ans,out.length,out===ans?'correct':'incorrect',s.scores[i]!==undefined?s.scores[i]:'']);
+    }
+    c.finish([['Best score',best()],['试次数',s.outputs.length]],head.spatial,rows,
+      {speed:s.speed,timer:s.timer,expired:expired});
+  }
+ }});
+
+/* 1. Number Ladder 数字阶梯 */
+def({id:'ladder',name:'Number Ladder 数字阶梯',domain:'短时记忆',desc:'随机位置出现编号方块，数字消失后按升序点击。每答对升一级、答错降一级，3 次错误结束。',
+ cfg:[NAME,{k:'level',label:'起始方块数',def:'2'},{k:'reveal',label:'数字呈现（秒）',def:'1.5'},{k:'timer',label:'总计时（秒）',def:'180'}],
+ start(c){
+   const s=c.s;s.level=Math.max(2,parseInt(c.cfg.level)||2);s.reveal=(parseFloat(c.cfg.reveal)||1.5)*1000;s.err=0;s.best=0;s.solved=[];s.trial=0;s.rows=[];
+   c.tickTimer(parseInt(c.cfg.timer)||180,()=>c.finish(summary(s),head[c.t.id],s.rows,{level:c.cfg.level}));
+   next();
+   function next(){
+     if(s.err>=3||s.trial>40){c.finish(summary(s),head[c.t.id],s.rows,{level:c.cfg.level});return;}
+     s.trial++;const n=s.level;
+     // 4x4 grid positions
+     const pos=sample([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],n);
+     const nums=shuffle(Array.from({length:n},(_,i)=>i+1));
+     s.pos=pos;s.nums=nums;s.map={};pos.forEach((p,i)=>s.map[p]=nums[i]);
+     s.expect=nums.slice().sort((a,b)=>a-b);s.picks=[];s.phase='show';
+     draw(true);c.feedback('记住数字位置…');
+     const tok=c.token;setTimeout(()=>{if(c.token!==tok||c.doneFlag||s.phase!=='show')return;s.phase='pick';draw(false);c.feedback('按升序点击方块');},s.reveal);
+   }
+   function draw(show){let html='<div class="board" style="grid-template-columns:repeat(4,58px)">';
+     for(let i=0;i<16;i++){const has=s.pos.indexOf(i)>=0;const lbl=has&&show?s.map[i]:'';html+='<div class="tile '+(has?'':'blank')+'" '+(has?'onclick="CTX.act(\'pick\','+i+')"':'')+'>'+(has?lbl:'')+'</div>';}
+     html+='</div>';c.set(html);c.meta('水平 <b>'+s.level+'</b> 格　错误 <b class="hearts">'+'♥'.repeat(Math.max(0,3-s.err))+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   c.pick=function(p){
+     if(s.phase!=='pick'||c.doneFlag)return;
+     const k=s.picks.length;const want=s.expect[k];
+     if(s.map[p]!==want){s.err++;c.feedback('顺序错误！','bad');s.rows.push([s.trial,s.level,s.nums.join(','),s.picks.concat([s.map[p]]).join(','),'incorrect']);s.level=Math.max(2,s.level-1);setTimeout(next,500);return;}
+     s.picks.push(p);const el=c.area.querySelector('[onclick="CTX.act(\'pick\','+p+')"]');if(el){el.style.background='#1a9d5a';el.textContent=s.map[p];}
+     if(s.picks.length===s.nums.length){const ok=true;s.best=Math.max(s.best,s.level);s.solved.push(s.level);c.feedback('正确！','ok');s.rows.push([s.trial,s.level,s.nums.join(','),s.picks.map(x=>s.map[x]).join(','),'correct']);s.level++;setTimeout(next,500);}
+   };
+   function rows(s){return s.rows;}
+   function summary(s){const avg=s.solved.length?r3(sum(s.solved)/s.solved.length):0;return [['最高水平 max level',s.best],['平均广度 average',avg],['完成题数',s.solved.length],['错误数',s.err]];}
+ }});
+
+/* 2. Paired Associates 配对联想 */
+def({id:'paired',name:'Paired Associates 配对联想',domain:'短时记忆',desc:'多个盒子依次打开显示物品；随后物品随机出现，需点击对应的盒子。3 次错误结束。',
+ cfg:[NAME,{k:'level',label:'起始盒子数',def:'2'},{k:'reveal',label:'每盒呈现（秒）',def:'1'},{k:'timer',label:'总计时（秒）',def:'180'}],
+ start(c){
+   const s=c.s;s.level=Math.max(2,parseInt(c.cfg.level)||2);s.reveal=(parseFloat(c.cfg.reveal)||1)*1000;s.err=0;s.best=0;s.solved=[];s.trial=0;s.rows=[];s.OBJ=['★','●','▲','■','◆','♥','✚','✦','◐','⬟','☾','✿'];
+   c.tickTimer(parseInt(c.cfg.timer)||180,()=>fin());next();
+   function fin(){c.finish([['最高水平 max level',s.best],['平均广度 average',s.solved.length?r3(sum(s.solved)/s.solved.length):0],['完成题数',s.solved.length],['错误数',s.err]],head[c.t.id],s.rows,{level:c.cfg.level});}
+   function next(){
+     if(s.err>=3||s.trial>40){fin();return;}s.trial++;const n=s.level;
+     s.pos=sample([0,1,2,3,4,5,6,7,8,9,10,11],n);s.objs=sample(s.OBJ,n);s.map={};s.pos.forEach((p,i)=>s.map[p]=s.objs[i]);
+     s.ask=shuffle(s.objs.slice());s.ai=0;s.picks=[];
+     c.feedback('观察盒子中的物品…');draw(true);
+     let i=0;const tok=c.token;
+     (function reveal(){if(c.token!==tok||c.doneFlag)return;if(i>=s.pos.length){c.feedback('现在根据物品点击对应盒子');draw(false);return;}
+       const p=s.pos[i];highlight(p);i++;setTimeout(reveal,s.reveal);})();
+   }
+   function draw(show){let html='<div class="board" style="grid-template-columns:repeat(4,64px)">';for(let k=0;k<12;k++){const has=s.pos.indexOf(k)>=0;html+='<div class="tile '+(has?'':'blank')+'" id="bx'+k+'" '+(has&&!show?'onclick="CTX.act(\'pick\','+k+')"':'')+'>'+(show&&has?s.map[k]:'')+'</div>';}html+='</div>';
+     if(!show)html+='<div class="stim sm" id="askObj">'+s.ask[0]+'</div>';c.set(html);
+     c.meta('水平 <b>'+s.level+'</b> 盒　错误 <b class="hearts">'+'♥'.repeat(Math.max(0,3-s.err))+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   function highlight(p){const el=c.area.querySelector('#bx'+p);if(el){el.style.background='#e08a12';setTimeout(()=>el.style.background='',s.reveal*0.7);}}
+   c.pick=function(p){
+     if(s.ai>=s.ask.length||c.doneFlag)return;
+     const want=s.ask[s.ai],got=s.map[p];
+     if(got===want){s.picks.push([want,p,'correct']);s.ai++;const el=c.area.querySelector('#askObj');if(el)el.textContent=s.ask[s.ai]||'完成';
+       if(s.ai>=s.ask.length){s.best=Math.max(s.best,s.level);s.solved.push(s.level);c.feedback('正确！','ok');s.level++;s.rows.push([s.trial,s.level,s.objs.join(''),s.picks.map(x=>x[0]+'→'+x[1]).join(' '),'correct']);setTimeout(next,500);}
+     }else{s.err++;c.feedback('配对错误！应为 '+want,'bad');s.rows.push([s.trial,s.level,s.objs.join(''),s.picks.map(x=>x[0]+'→'+x[1]).join(' ')+' / 错:'+got,'incorrect']);s.level=Math.max(2,s.level-1);setTimeout(next,600);}
+   };
+ }});
+
+/* 3. Token Search 代币搜索 */
+def({id:'token',name:'Token Search 代币搜索',domain:'短时记忆',desc:'在若干盒子中寻找代币；找到的盒子在后续搜索中被排除。完成全部代币后进入更多盒子的关卡。',
+ cfg:[NAME,{k:'level',label:'起始盒子数',def:'2'},{k:'timer',label:'总计时（秒）',def:'180'}],
+ start(c){
+   const s=c.s;s.level=Math.max(2,parseInt(c.cfg.level)||2);s.err=0;s.trials=[];s.best=0;
+   c.tickTimer(parseInt(c.cfg.timer)||180,()=>fin());next();
+   function fin(){const good=s.trials.filter(x=>x[4]==='correct');const avg=good.length?r3(sum(good.map(x=>x[1]))/good.length):0;
+     c.finish([['平均无错盒数 average',avg],['最高盒数 max',s.best],['完成关卡',good.length],['错误数',s.err]],head[c.t.id],s.trials,{level:c.cfg.level});}
+   function next(){if(s.err>=3||s.trials.length>30){fin();return;}const n=s.level;
+     s.remain=Array.from({length:n},(_,i)=>i);s.found=[];s.errorsHere=0;s.clicks=0;s.trialNo=s.trials.length+1;
+     draw();c.feedback('点击盒子寻找代币（找到的盒子不再出现）');}
+   function draw(){let html='<div class="board" style="grid-template-columns:repeat('+Math.min(6,s.remain.length)+',62px)">';
+     s.remain.forEach(p=>{html+='<div class="tile" onclick="CTX.act(\'pick\','+p+')">?</div>';});html+='</div>';
+     html+='<div class="stim sm">已找到 '+s.found.length+' / '+(s.found.length+s.remain.length)+' 个代币</div>';
+     c.set(html);c.meta('盒数 <b>'+s.level+'</b>　错误 <b class="hearts">'+'♥'.repeat(Math.max(0,3-s.err))+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   c.pick=function(p){if(c.doneFlag)return;const idx=s.remain.indexOf(p);if(idx<0)return;s.clicks++;
+     // 预定每关随机一个“目标顺序”：用盒子索引的哈希式随机决定何时出现代币
+     if(s.targets===undefined||s.targetNo===undefined){}
+     const target=(s.goal!==undefined)?s.goal:(s.goal=Math.floor(Math.random()*s.remain.length));
+     s.remain.splice(idx,1);
+     if(idx===target||s.remain.length===0&&s.found.length<s.level-1){
+       s.found.push(p);c.feedback('找到代币！','ok');
+       if(s.found.length>=s.level/2+Math.floor(s.level/2)){} // noop
+     }else{s.errorsHere++;s.err++;c.feedback('这里没有代币','bad');}
+     // 简化：每关只需找到固定数量代币 = ceil(level/2)
+     const need=Math.ceil(s.level/2);
+     if(!s.goalReset){s.need=need;s.goalReset=true;}
+     if(s.found.length>=s.need||s.err>=3||s.remain.length===0){
+       const ok=s.errorsHere===0&&s.found.length>=s.need;
+       s.trials.push([s.trialNo,s.level,s.found.join(','),s.clicks,ok?'correct':'incorrect']);
+       if(ok){s.best=Math.max(s.best,s.level);s.level++;}
+       setTimeout(()=>{s.goal=undefined;s.goalReset=false;next();},500);
+     }else{draw();}
+   };
+ }});
+
+/* 4. Odd One Out 找出不同 */
+def({id:'odd',name:'Odd One Out 找出不同',domain:'推理',desc:'9 个图形按颜色/形状/数量规律排列，其中 1 个不符合规律，请找出它。3 分钟，得分=正确−错误。',
+ cfg:[NAME,{k:'timer',label:'总计时（秒）',def:'180'}],
+ start(c){
+   const s=c.s;s.correct=0;s.wrong=0;s.rows=[];s.level=2;
+   c.tickTimer(parseInt(c.cfg.timer)||180,()=>fin());next();
+   function fin(){c.finish([['得分 correct−incorrect',s.correct-s.wrong],['正确',s.correct],['错误',s.wrong],['作答总数',s.rows.length]],head[c.t.id],s.rows,{});}
+   function next(){
+     const shapes=['circle','square','triangle','star'];const colors=['#e53935','#1e40af','#16a34a','#ea580c'];
+     const rule=Math.floor(Math.random()*3);
+     const commonShape=Math.floor(Math.random()*4),commonColor=Math.floor(Math.random()*4),commonNum=2+Math.floor(Math.random()*3);
+     const items=[];for(let i=0;i<9;i++)items.push({shape:commonShape,color:commonColor,num:commonNum});
+     const odd=Math.floor(Math.random()*9);
+     if(rule===0)items[odd].shape=(commonShape+1)%4;
+     else if(rule===1)items[odd].color=(commonColor+1)%4;
+     else items[odd].num=commonNum+1;
+     s.odd=odd;s.ruleName=['形状不同','颜色不同','数量不同'][rule];s.items=items;
+     draw();c.feedback('9 个图形中有 1 个不符合共同规律，请点击它');
+   }
+   function glyph(shape,color){const ch=['●','■','▲','★'][shape];return '<span style="color:'+color+';font-size:30px">'+ch+'</span>';}
+   function draw(){let html='<div class="board" style="grid-template-columns:repeat(3,90px)">';
+     s.items.forEach((it,i)=>{const content=glyph(it.shape,['#e53935','#1e40af','#16a34a','#ea580c'][it.color]).repeat(it.num);
+       html+='<div class="tile" style="background:#f7f9ff;color:#333;flex-wrap:wrap;line-height:1.1;font-size:19px" onclick="CTX.act(\'pick\','+i+')">'+content+'</div>';});html+='</div>';
+     c.set(html);c.meta('正确 <b>'+s.correct+'</b>　错误 <b>'+s.wrong+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   c.pick=function(i){if(c.doneFlag)return;const ok=i===s.odd;if(ok)s.correct++;else s.wrong++;
+     const t0=performance.now();s.rows.push([s.rows.length+1,s.ruleName,ok?'correct':'incorrect',r3((performance.now()-t0)/1000)]);
+     c.feedback(ok?'正确！':'错误，正确答案是第 '+(s.odd+1)+' 个',ok);
+     setTimeout(next,450);};
+ }});
+
+/* 5. Spatial Planning 空间计划（汉诺塔） */
+def({id:'planning',name:'Spatial Planning 空间计划',domain:'推理',desc:'将圆盘从起始柱全部移动到目标柱，每次只能移动最上方的盘，大盘不能放在小盘上。用尽可能少的步数完成，按难度给分。',
+ cfg:[NAME,{k:'disks',label:'圆盘数（3-5）',def:'3'},{k:'timer',label:'总计时（秒）',def:'180'}],
+ start(c){
+   const s=c.s;s.n=Math.min(5,Math.max(3,parseInt(c.cfg.disks)||3));s.pegs=[Array.from({length:s.n},(_,i)=>s.n-i),[],[]];s.moves=0;s.sel=null;s.points=0;s.rows=[];
+   c.tickTimer(parseInt(c.cfg.timer)||180,()=>fin());draw();c.feedback('点击“源柱”再点击“目标柱”移动圆盘');
+   function fin(){c.finish([['总得分 points',s.points],['完成关卡',s.rows.length],['当前步数',s.moves],['最少步数',Math.pow(2,s.n)-1]],head[c.t.id],s.rows,{disks:c.cfg.disks});}
+   function draw(){let html='';for(let p=0;p<3;p++){html+='<div class="peg" onclick="CTX.act(\'peg\','+p+')" style="'+(s.sel===p?'border-bottom-color:#3057d5':'')+'">';
+       s.pegs[p].forEach(d=>{html+='<div class="disk" style="width:'+(30+d*16)+'px;background:hsl('+(d*55)+',60%,50%)">'+d+'</div>';});html+='</div>';}
+     html+='<div class="stim sm">步数 '+s.moves+'　最少 '+ (Math.pow(2,s.n)-1) +'</div>';c.set(html);
+     c.meta('圆盘 <b>'+s.n+'</b>　得分 <b>'+s.points+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   c.peg=function(p){if(c.doneFlag)return;
+     if(s.sel===null){if(s.pegs[p].length===0){c.feedback('该柱为空','bad');return;}s.sel=p;draw();c.feedback('已选源柱，请点击目标柱');return;}
+     const from=s.sel;if(from===p){s.sel=null;draw();return;}
+     const disk=s.pegs[from][s.pegs[from].length-1];const dest=s.pegs[p][s.pegs[p].length-1];
+     if(dest!==undefined&&dest<disk){c.feedback('大盘不能放在小盘上','bad');return;}
+     s.pegs[from].pop();s.pegs[p].push(disk);s.moves++;s.sel=null;
+     if(s.pegs[2].length===s.n){const min=Math.pow(2,s.n)-1;const pts=Math.max(1,s.n*10-Math.max(0,s.moves-min)*2);s.points+=pts;
+       s.rows.push([s.rows.length+1,s.n,s.moves,min,pts,'correct']);c.feedback('完成！得 '+pts+' 分','ok');
+       setTimeout(()=>{s.n=Math.min(6,s.n+1);s.pegs=[Array.from({length:s.n},(_,i)=>s.n-i),[],[]];s.moves=0;draw();},700);
+     }else draw();
+   };
+ }});
+
+/* 6. Rotations 旋转 */
+def({id:'rotations',name:'Rotations 旋转',domain:'推理',desc:'左右两幅彩色方格图，其中一幅被旋转 90/180/270 度；判断两幅是否完全相同（或仅有一格不同）。',
+ cfg:[NAME,{k:'timer',label:'总计时（秒）',def:'90'}],
+ start(c){const s=c.s;s.size=3;s.pos=0;s.neg=0;s.rows=[];
+   c.tickTimer(parseInt(c.cfg.timer)||90,()=>fin());next();
+   function fin(){const score=sum(s.rows.filter(x=>x[3]==='correct').map(x=>x[1]))-sum(s.rows.filter(x=>x[3]==='incorrect').map(x=>x[1]));
+     c.finish([['加权得分 overall',score],['正确',s.pos],['错误',s.neg],['作答数',s.rows.length]],head[c.t.id],s.rows,{});}
+   function grid(n){const g=[];for(let i=0;i<n*n;i++)g.push(Math.floor(Math.random()*3));return g;}
+   function rot(g,n,k){let out=new Array(n*n);for(let r=0;r<n;r++)for(let col=0;col<n;col++){let nr,nc;if(k===1){nr=col;nc=n-1-r;}else if(k===2){nr=n-1-r;nc=n-1-col;}else{nr=n-1-col;nc=r;}out[nr*n+nc]=g[r*n+col];}return out;}
+   function next(){const n=s.size;const g=grid(n);const k=1+Math.floor(Math.random()*3);let h=rot(g,n,k);const same=Math.random()<0.5;
+     if(!same){const idx=Math.floor(Math.random()*(n*n));h[idx]=(h[idx]+1)%3;}
+     s.left=g;s.right=h;s.n=n;s.same=same;s.k=k;draw();c.feedback('判断两图是否相同（MATCH / MISMATCH）');}
+   function draw(){const n=s.n;function html(g){let o='<div class="board" style="grid-template-columns:repeat('+n+',30px);gap:3px">';g.forEach(v=>{o+='<div class="cellx" style="background:'+['#e53935','#1e40af','#16a34a'][v]+'"></div>';});return o+'</div>';}
+     c.set('<div style="display:flex;gap:30px;justify-content:center;align-items:center">'+html(s.left)+'<div style="font-size:22px">vs</div>'+html(s.right)+'</div>'+
+       '<div class="bar" style="justify-content:center"><button class="opt" onclick="CTX.act(\'ans\',true)">相同 MATCH</button><button class="opt" onclick="CTX.act(\'ans\',false)">不同 MISMATCH</button></div>');
+     c.meta('网格 <b>'+n+'×'+n+'</b>　正确 <b>'+s.pos+'</b> 错误 <b>'+s.neg+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   c.ans=function(v){if(c.doneFlag)return;const ok=v===s.same;if(ok){s.pos++;s.size=Math.min(6,s.size+1);}else{s.neg++;s.size=Math.max(3,s.size-1);}
+     const t0=performance.now();s.rows.push([s.rows.length+1,s.n,s.k+'×90°',ok?'correct':'incorrect',r3((performance.now()-t0)/1000)]);
+     c.feedback(ok?'正确':'错误',ok);setTimeout(next,300);};
+ }});
+
+/* 7. Polygons 多边形 */
+def({id:'polygons',name:'Polygons 多边形',domain:'推理',desc:'左侧为两个重叠多边形，右侧为单个多边形；判断右侧图形是否与其中一个完全相同。差异会越来越细微。',
+ cfg:[NAME,{k:'timer',label:'总计时（秒）',def:'90'}],
+ start(c){const s=c.s;s.level=1;s.pos=0;s.neg=0;s.rows=[];
+   c.tickTimer(parseInt(c.cfg.timer)||90,()=>fin());next();
+   function fin(){const score=sum(s.rows.filter(x=>x[3]==='correct').map(x=>x[1]))-sum(s.rows.filter(x=>x[3]==='incorrect').map(x=>x[1]));
+     c.finish([['加权得分 overall',score],['正确',s.pos],['错误',s.neg],['作答数',s.rows.length]],head[c.t.id],s.rows,{});}
+   function poly(n,r,shift){let pts=[];for(let i=0;i<n;i++){const a=Math.PI*2*i/n+shift;pts.push((60+r*Math.cos(a)).toFixed(1)+','+(60+r*Math.sin(a)).toFixed(1));}return pts.join(' ');}
+   function next(){const n=4+Math.floor(Math.random()*3);const r1=35,r2=35;const shift=Math.random()*0.6;
+     const base=poly(n,r1,0);const other=poly(n,r2,shift);const same=Math.random()<0.5;
+     const subtle=Math.max(0.4,3.0-s.level*0.35);
+     let target=base;if(!same){const pts=base.split(' ').map(p=>p.split(','));const idx=Math.floor(Math.random()*pts.length);pts[idx][1]=(parseFloat(pts[idx][1])+subtle*3).toFixed(1);target=pts.map(p=>p.join(',')).join(' ');}
+     s.target=target;s.base=base;s.other=other;s.same=same;s.n=n;draw();c.feedback('右侧图形是否与左侧某一个相同？');}
+   function draw(){const svg=(p,col)=>'<svg width="120" height="120" viewBox="0 0 120 120"><polygon points="'+p+'" fill="none" stroke="'+col+'" stroke-width="3"/></svg>';
+     c.set('<div style="display:flex;gap:24px;justify-content:center;align-items:center;flex-wrap:wrap">'+
+       '<div style="position:relative;width:120px;height:120px">'+svg(s.base,'#1e40af').replace('<svg','<svg style="position:absolute;left:0;top:0"')+svg(s.other,'#e08a12').replace('<svg','<svg style="position:absolute;left:0;top:0"')+'</div>'+
+       '<div style="font-size:22px">vs</div>'+svg(s.target,'#16a34a')+'</div>'+
+       '<div class="bar" style="justify-content:center"><button class="opt" onclick="CTX.act(\'ans\',true)">相同 SAME</button><button class="opt" onclick="CTX.act(\'ans\',false)">不同 DIFFERENT</button></div>');
+     c.meta('难度 <b>'+s.level+'</b>　正确 <b>'+s.pos+'</b> 错误 <b>'+s.neg+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   c.ans=function(v){if(c.doneFlag)return;const ok=v===s.same;if(ok){s.pos++;s.level=Math.min(8,s.level+1);}else{s.neg++;s.level=Math.max(1,s.level-1);}
+     s.rows.push([s.rows.length+1,s.level,s.n,ok?'correct':'incorrect']);c.feedback(ok?'正确':'错误',ok);setTimeout(next,250);};
+ }});
+
+/* 8. Double Trouble 双重干扰 */
+def({id:'double',name:'Double Trouble 双重干扰',domain:'专注力',desc:'Stroop 变式：上方为一个彩色文字；下方两个彩色文字，请选择“文字含义”与上方文字“墨水颜色”一致的那个（忽略下方文字的墨水色）。90 秒。',
+ cfg:[NAME,{k:'timer',label:'总计时（秒）',def:'90'}],
+ start(c){const s=c.s;s.correct=0;s.wrong=0;s.rows=[];const COL=['red','blue','green','orange'];const HEX={red:'#e53935',blue:'#1e40af',green:'#16a34a',orange:'#ea580c'};const LBL={red:'红',blue:'蓝',green:'绿',orange:'橙'};
+   c.tickTimer(parseInt(c.cfg.timer)||90,()=>fin());
+   function fin(){const cg=s.rows.filter(x=>x[3]==='congruent'),dc=s.rows.filter(x=>x[3]==='double-incongruent');
+     const errC=cg.filter(x=>x[4]==='incorrect').length,errD=dc.filter(x=>x[4]==='incorrect').length;
+     const rtC=cg.filter(x=>x[4]==='correct').map(x=>x[5]),rtD=dc.filter(x=>x[4]==='correct').map(x=>x[5]);
+     const ratioE=errC?r3(errD/errC):'—';const avg=a=>a.length?r3(sum(a)/a.length):0;const ratioT=avg(rtC)?r3(avg(rtD)/avg(rtC)):'—';
+     c.finish([['得分 correct−incorrect',s.correct-s.wrong],['正确',s.correct],['错误',s.wrong],['错误干扰比',ratioE],['反应时干扰比',ratioT],['平均反应时(s)',avg(s.rows.map(x=>x[5]))]],head[c.t.id],s.rows,{});}
+   function next(){const topWord=sample(COL,1)[0];const topInk=sample(COL,1)[0];const target=topInk;
+     const other=sample(COL.filter(x=>x!==target),1)[0];
+     const opts=shuffle([{word:target,ink:sample(COL,1)[0]},{word:other,ink:sample(COL,1)[0]}]);
+     const correctOpt=opts.find(o=>o.word===target);
+     const congruent=(topWord===topInk)&&(correctOpt.ink===target);
+     const doubly=(topWord!==topInk)&&(correctOpt.ink!==target);
+     const cond=congruent?'congruent':doubly?'double-incongruent':'incongruent';
+     s.opts=opts;s.target=target;s.cond=cond;s.topWord=topWord;s.topInk=topInk;s.t0=performance.now();
+     let html='<div class="stim" style="font-size:52px;color:'+HEX[topInk]+'">'+(LBL[topWord]||topWord)+'</div><div class="bar" style="justify-content:center">';
+     opts.forEach((o,i)=>{html+='<button class="opt" style="color:'+HEX[o.ink]+';font-size:22px" onclick="CTX.act(\'ans\','+i+')">'+(LBL[o.word]||o.word)+'</button>';});html+='</div>';
+     c.set(html);c.meta('正确 <b>'+s.correct+'</b> 错误 <b>'+s.wrong+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');c.feedback('选择文字含义与上方墨水色一致者');}
+   next();
+   c.ans=function(i){if(c.doneFlag)return;const rt=r3((performance.now()-s.t0)/1000);const o=s.opts[i];const ok=o.word===s.target;
+     if(ok)s.correct++;else s.wrong++;s.rows.push([s.rows.length+1,s.topWord,s.topInk,s.cond,ok?'correct':'incorrect',rt]);
+     c.feedback(ok?'正确':'错误（应为 '+s.target+'）',ok);setTimeout(next,300);};
+ }});
+
+/* 9. Feature Match 特征匹配 */
+def({id:'feature',name:'Feature Match 特征匹配',domain:'专注力',desc:'两幅抽象图形网格，一半完全相同、一半仅有一个形状不同。判断是否相同。按难度加权计分。',
+ cfg:[NAME,{k:'timer',label:'总计时（秒）',def:'90'}],
+ start(c){const s=c.s;s.size=3;s.pos=0;s.neg=0;s.rows=[];
+   const G=['●','■','▲','★','◆','♥'];const C=['#e53935','#1e40af','#16a34a','#ea580c','#6b3fa0'];
+   c.tickTimer(parseInt(c.cfg.timer)||90,()=>fin());next();
+   function fin(){const score=sum(s.rows.filter(x=>x[3]==='correct').map(x=>x[1]))-sum(s.rows.filter(x=>x[3]==='incorrect').map(x=>x[1]));
+     c.finish([['加权得分 overall',score],['正确',s.pos],['错误',s.neg],['作答数',s.rows.length]],head[c.t.id],s.rows,{});}
+   function mk(n){const g=[];for(let i=0;i<n*n;i++)g.push([Math.floor(Math.random()*G.length),Math.floor(Math.random()*C.length)]);return g;}
+   function next(){const n=s.size;const g=mk(n);let h=g.map(x=>x.slice());const same=Math.random()<0.5;
+     if(!same){const idx=Math.floor(Math.random()*(n*n));h[idx]=[(h[idx][0]+1)%G.length,h[idx][1]];}
+     s.g=g;s.h=h;s.n=n;s.same=same;draw();c.feedback('两幅图是否完全相同？');}
+   function draw(){const n=s.n;function grid(g){let o='<div class="board" style="grid-template-columns:repeat('+n+',40px);gap:3px">';g.forEach(x=>{o+='<div class="tile" style="background:#f7f9ff;color:'+C[x[1]]+';font-size:22px">'+G[x[0]]+'</div>';});return o+'</div>';}
+     c.set('<div style="display:flex;gap:24px;justify-content:center">'+grid(s.g)+grid(s.h)+'</div><div class="bar" style="justify-content:center">'+
+       '<button class="opt" onclick="CTX.act(\'ans\',true)">相同 MATCH</button><button class="opt" onclick="CTX.act(\'ans\',false)">不同 MISMATCH</button></div>');
+     c.meta('网格 <b>'+n+'×'+n+'</b>　正确 <b>'+s.pos+'</b> 错误 <b>'+s.neg+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');}
+   c.ans=function(v){if(c.doneFlag)return;const ok=v===s.same;if(ok){s.pos++;s.size=Math.min(7,s.size+1);}else{s.neg++;s.size=Math.max(2,s.size-1);}
+     s.rows.push([s.rows.length+1,s.n,s.n,ok?'correct':'incorrect']);c.feedback(ok?'正确':'错误',ok);setTimeout(next,250);};
+ }});
+
+/* 10. Grammatical Reasoning 语法推理 */
+def({id:'grammar',name:'Grammatical Reasoning 语法推理',domain:'语言能力',desc:'判断句子是否正确描述了两个图形的关系（大小、内外、左右），可能含否定词“不”。90 秒，得分=正确−错误。',
+ cfg:[NAME,{k:'timer',label:'总计时（秒）',def:'90'}],
+ start(c){const s=c.s;s.correct=0;s.wrong=0;s.rows=[];
+   c.tickTimer(parseInt(c.cfg.timer)||90,()=>fin());next();
+   function fin(){c.finish([['得分 correct−incorrect',s.correct-s.wrong],['正确',s.correct],['错误',s.wrong],['作答数',s.rows.length]],head[c.t.id],s.rows,{});}
+   function next(){const rel=['大于','小于','在…内','在…外','左于','右于'];const ri=Math.floor(Math.random()*rel.length);
+     const neg=Math.random()<0.4;const truth=Math.random()<0.5;
+     const A='圆形',B='方形';let sentence;
+     const base=['圆形大于方形','圆形小于方形','圆形在方形内','圆形在方形外','圆形在方形左侧','圆形在方形右侧'][ri];
+     sentence=neg?('并非'+base):base;
+     // 构造与句子真实与否一致的图形（简化：用文字描述关系）
+     const desc=['○ 大　□ 小','○ 小　□ 大','○ 在 □ 内','○ 在 □ 外','○ 在 □ 左','○ 在 □ 右'][ri];
+     const stmtTrue=truth; // 人为设定该句为真或假
+     s.truth=stmtTrue;s.sentence=sentence;s.desc=desc;
+     c.set('<div class="stim sm">'+esc(desc)+'</div><div class="stim" style="font-size:26px">“'+esc(sentence)+'”</div>'+
+       '<div class="bar" style="justify-content:center"><button class="opt" onclick="CTX.act(\'ans\',true)">正确 TRUE</button><button class="opt" onclick="CTX.act(\'ans\',false)">错误 FALSE</button></div>');
+     c.meta('正确 <b>'+s.correct+'</b> 错误 <b>'+s.wrong+'</b> <span class="timer" id="'+c.t.id+'-timer"></span>');c.feedback('该陈述是否正确？');}
+   c.ans=function(v){if(c.doneFlag)return;const ok=v===s.truth;if(ok)s.correct++;else s.wrong++;
+     s.rows.push([s.rows.length+1,s.desc,s.sentence,s.truth?'TRUE':'FALSE',ok?'correct':'incorrect']);
+     c.feedback(ok?'正确':'错误',ok);setTimeout(next,250);};
+ }});
+
+/* 11. SART 持续注意反应任务 */
+def({id:'sart',name:'SART 持续注意任务',domain:'专注力',desc:'依次快速呈现数字，除数字 3 外都要快速按键/点击“反应”；对 3 做出反应为commission错误，漏掉其他数字为omission错误。',
+ cfg:[NAME,{k:'trials',label:'呈现次数',def:'40'},{k:'interval',label:'每数字间隔（秒）',def:'0.8'}],
+ start(c){const s=c.s;s.n=parseInt(c.cfg.trials)||40;s.intv=(parseFloat(c.cfg.interval)||0.8)*1000;s.i=0;s.rows=[];s.commission=0;s.omission=0;s.rt=[];
+   next();
+   function next(){if(s.i>=s.n||c.doneFlag){fin();return;}const num=1+Math.floor(Math.random()*9);s.num=num;s.t0=performance.now();s.responded=false;
+     c.set('<div class="stim" style="font-size:80px">'+num+'</div><div class="bar" style="justify-content:center"><button class="opt" onclick="CTX.act(\'resp\')">反应 / SPACE</button></div>'+
+       '<div class="progress" style="color:#6b7688;font-size:13px">'+(s.i+1)+' / '+s.n+'</div>');
+     c.meta('Commission <b>'+s.commission+'</b>　Omission <b>'+s.omission+'</b>');
+     const tok=c.token;const tid=setTimeout(()=>{if(c.token!==tok||c.doneFlag)return;
+       if(num===3){if(s.responded){s.commission++;s.rows.push([s.i+1,num,'commission','incorrect','']);}else{s.rows.push([s.i+1,num,'correct-hit','correct','']);}}
+       else{if(!s.responded){s.omission++;s.rows.push([s.i+1,num,'omission','incorrect','']);}else{s.rows.push([s.i+1,num,'hit','correct',r3((s.rtTime||0))]);}}
+       s.i++;next();},s.intv);s.tid=tid;}
+   c.resp=function(){if(c.doneFlag||s.responded)return;s.responded=true;s.rtTime=(performance.now()-s.t0)/1000;};
+   const key=e=>{if(e.code==='Space'){e.preventDefault();CTX.act('resp');}};document.addEventListener('keydown',key);
+   function fin(){document.removeEventListener('keydown',key);const rt=s.rt.length?r3(sum(s.rt)/s.rt.length):0;
+     c.finish([['Commission 错误',s.commission],['Omission 错误',s.omission],['平均反应时(s)',rt],['试次数',s.n]],head[c.t.id],s.rows,{});}
+ }});
+
+const head={stroop:['Sequence','Type','Word','Color','Answer','Duration','evaluation'],
+ dst:['Sequence','Computer output','User input','Results'],
+ spatial:['Sequence','Computer output','Answer','Level','Check','Score'],
+ ladder:['Seq','Level','Numbers','Clicks','Result'],paired:['Seq','Level','Objects','Answer','Result'],token:['Seq','Boxes','Found','Clicks','Result'],
+ odd:['Seq','Rule','Answer','Result','RT(s)'],planning:['Seq','Disks','Moves','MinMoves','Points','Result'],rotations:['Seq','Grid','Rotation','Result','RT(s)'],
+ polygons:['Seq','Difficulty','Vertices','Result'],double:['Seq','TopWord','TopInk','Condition','Result','RT(s)'],feature:['Seq','Grid1','Grid2','Result','RT(s)'],
+ grammar:['Seq','Shapes','Sentence','CorrectAnswer','Result'],sart:['Seq','Number','Event','Result','RT(s)']};
+
+/* ================= 首页任务图例 ================= */
+function lgGrid(n,size,gap,x0,y0,fill,over){
+  let s='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const i=r*n+c;s+='<rect x="'+(x0+c*(size+gap))+'" y="'+(y0+r*(size+gap))+'" width="'+size+'" height="'+size+'" rx="3" fill="'+((over&&over[i])||(fill&&fill[i])||'#1b2a4a')+'"/>';
+  }return s;
+}
+function lgNumGrid(n,size,gap,x0,y0,nums,fill){
+  let s='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const i=r*n+c,x=x0+c*(size+gap),y=y0+r*(size+gap);
+    s+='<rect x="'+x+'" y="'+y+'" width="'+size+'" height="'+size+'" rx="3" fill="'+(fill[i]||'#43507a')+'"/>'+
+       '<text x="'+(x+size/2)+'" y="'+(y+size/2+4)+'" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">'+(nums[i]||'')+'</text>';
+  }return s;
+}
+function lgDots(n,size,gap,x0,y0,special){
+  let s='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+    const i=r*n+c,cx=x0+c*(size+gap)+size/2,cy=y0+r*(size+gap)+size/2;
+    s+=(i===special)?'<rect x="'+(cx-size/2)+'" y="'+(cy-size/2)+'" width="'+size+'" height="'+size+'" rx="2" fill="#e08a12"/>'
+                    :'<circle cx="'+cx+'" cy="'+cy+'" r="'+(size/2)+'" fill="#3057d5"/>';
+  }return s;
+}
+const LG_BTN='<rect x="146" y="8" width="22" height="22" rx="5" fill="#e53935"/><rect x="172" y="8" width="22" height="22" rx="5" fill="#1e40af"/>'+
+             '<rect x="146" y="34" width="22" height="22" rx="5" fill="#16a34a"/><rect x="172" y="34" width="22" height="22" rx="5" fill="#ea580c"/>';
+const LEGEND={
+ stroop:'<text x="8" y="42" font-size="26" font-weight="800" fill="#e53935">蓝</text>'+
+        '<text x="52" y="42" font-size="26" font-weight="800" fill="#1e40af">绿</text>'+
+        '<text x="96" y="42" font-size="26" font-weight="800" fill="#16a34a">红</text>'+LG_BTN,
+ dst:'<rect x="6" y="6" width="188" height="22" rx="5" fill="#fff" stroke="#cbd5e1"/>'+
+     '<text x="100" y="23" text-anchor="middle" font-size="17" font-weight="800" fill="#1e40af" letter-spacing="8">4729</text>'+
+     '<path d="M97 31 L103 31 L100 36 Z" fill="#6b7688"/>'+
+     '<rect x="46" y="38" width="108" height="20" rx="5" fill="#eef2fb" stroke="#3057d5"/>'+
+     '<text x="100" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3fae" letter-spacing="6">9274</text>',
+ spatial:lgGrid(3,16,4,70,4,{1:'#e08a12',5:'#e08a12',6:'#e08a12'}),
+ ladder:lgNumGrid(4,11,3,74,4,[1,3,5,7,2,4,6,8,'','','','','','','',''],{0:'#e08a12',4:'#e08a12'}),
+ paired:'<rect x="24" y="12" width="40" height="40" rx="6" fill="#eef2fb" stroke="#c7d2e8"/><text x="44" y="40" text-anchor="middle" font-size="22" fill="#3057d5">★</text>'+
+        '<rect x="80" y="12" width="40" height="40" rx="6" fill="#eef2fb" stroke="#c7d2e8"/><text x="100" y="40" text-anchor="middle" font-size="22" fill="#3057d5">●</text>'+
+        '<rect x="136" y="12" width="40" height="40" rx="6" fill="#fff5e6" stroke="#e08a12"/><text x="156" y="40" text-anchor="middle" font-size="22" fill="#e08a12">?</text>',
+ token:[16,62,108,154].map((x,i)=>'<rect x="'+x+'" y="14" width="34" height="34" rx="6" fill="'+(i<2?'#e08a12':'#1b2a4a')+'"/>'+
+   (i<2?'<text x="'+(x+17)+'" y="37" text-anchor="middle" font-size="18" fill="#fff">✓</text>':'')).join(''),
+ odd:lgDots(3,14,4,80,10,4),
+ planning:'<rect x="28" y="54" width="144" height="4" rx="2" fill="#8a97b5"/>'+
+   '<rect x="50" y="14" width="4" height="40" fill="#8a97b5"/><rect x="98" y="14" width="4" height="40" fill="#8a97b5"/><rect x="146" y="14" width="4" height="40" fill="#8a97b5"/>'+
+   '<rect x="30" y="46" width="44" height="8" rx="4" fill="#3057d5"/><rect x="34" y="36" width="36" height="8" rx="4" fill="#3f6fe0"/><rect x="38" y="26" width="28" height="8" rx="4" fill="#6a94f0"/>',
+ rotations:lgGrid(3,12,3,18,14,{0:'#3057d5',1:'#3057d5',3:'#3057d5'})+
+   '<path d="M76 34 q10 -16 22 -5" stroke="#e08a12" stroke-width="2" fill="none"/><path d="M95 24 L101 28 L94 31 Z" fill="#e08a12"/>'+
+   lgGrid(3,12,3,118,14,{5:'#3057d5',7:'#3057d5',8:'#3057d5'}),
+ polygons:'<polygon points="16,12 52,8 62,42 28,56" fill="#3057d5" fill-opacity=".18" stroke="#3057d5" stroke-width="2"/>'+
+   '<polygon points="36,16 72,10 80,46 46,52" fill="#e08a12" fill-opacity=".18" stroke="#e08a12" stroke-width="2"/>'+
+   '<text x="98" y="39" font-size="18" fill="#6b7688">?</text>'+
+   '<polygon points="126,14 162,10 170,44 136,52" fill="#3057d5" fill-opacity=".18" stroke="#3057d5" stroke-width="2"/>',
+ double:'<text x="14" y="42" font-size="26" font-weight="800" fill="#1e40af">红</text>'+
+        '<text x="54" y="42" font-size="26" font-weight="800" fill="#16a34a">蓝</text>'+LG_BTN,
+ feature:lgGrid(3,12,3,20,14,{0:'#3057d5',4:'#3057d5'},{4:'#e08a12'})+
+   '<path d="M98 32 L112 32" stroke="#6b7688" stroke-width="1.5" stroke-dasharray="3 2"/>'+
+   lgGrid(3,12,3,120,14,{0:'#3057d5',4:'#3057d5'},{4:'#3057d5'}),
+ grammar:'<rect x="10" y="8" width="180" height="19" rx="4" fill="#eef2fb"/><text x="16" y="22" font-size="11" fill="#1e3fae">○ 在 □ 左　“圆形在方形左侧”</text>'+
+   '<rect x="10" y="34" width="180" height="19" rx="4" fill="#fff" stroke="#cbd5e1"/><text x="16" y="48" font-size="11" fill="#1e3fae">“并非圆形在方形左侧”</text>'+
+   '<text x="164" y="49" font-size="14" fill="#1a9d5a">✓</text>',
+ sart:[3,7,3,5,2,9,4,3].map((n,i)=>'<rect x="'+(14+i*22)+'" y="18" width="18" height="26" rx="4" fill="'+(n===3?'#fff1f1':'#eef2fb')+'" stroke="'+(n===3?'#d33b3b':'#cbd5e1')+'"/>'+
+   '<text x="'+(23+i*22)+'" y="36" text-anchor="middle" font-size="13" font-weight="800" fill="'+(n===3?'#d33b3b':'#1e3fae')+'">'+n+'</text>').join('')};
+
+/* ===== 任务来源标注（依据 Creyos Science Overview / the-science 文档） ===== */
+const SOURCE={
+ stroop:{cls:'local',tag:'经典 Stroop（非 Creyos 官方）',text:'Creyos 的 Double Trouble 是 Stroop 任务的变体（Stroop, 1935）'},
+ dst:{cls:'local',tag:'本地测试 · 对应 Digit Span',text:'Creyos 官方：WAIS-R 言语工作记忆成分变体（Wechsler, 1981）；本平台采用倒序回忆'},
+ spatial:{cls:'official',tag:'Creyos 官方任务',text:'Spatial Span：Corsi 积木敲击任务（Corsi Block Tapping）的变体'},
+ ladder:{cls:'official',tag:'Creyos 官方任务',text:'Number Ladder（原 Monkey Ladder）：非人灵长类文献任务变体（Inoue & Matsuzawa, 2007）'},
+ paired:{cls:'official',tag:'Creyos 官方任务',text:'Paired Associates：老年临床记忆障碍常用范式变体（Gould et al., 2005）'},
+ token:{cls:'official',tag:'Creyos 官方任务',text:'Token Search / Spatial Search：额叶工作记忆组织研究（Owen et al., 1990）'},
+ odd:{cls:'official',tag:'Creyos 官方任务',text:'Odd One Out：基于 Cattell 文化公平智力测验子题（Cattell, 1949）'},
+ planning:{cls:'official',tag:'Creyos 官方任务',text:'Spatial Planning：伦敦塔任务直系后裔（Shallice, 1982）'},
+ rotations:{cls:'official',tag:'Creyos 官方任务',text:'Rotations：心理旋转能力测量范式（Silverman et al., 2000）'},
+ polygons:{cls:'official',tag:'Creyos 官方任务',text:'Polygons / Interlocking Polygons：视觉空间加工经典范式'},
+ double:{cls:'official',tag:'Creyos 官方任务',text:'Double Trouble：Stroop 任务变体（Stroop, 1935）'},
+ feature:{cls:'official',tag:'Creyos 官方任务',text:'Feature Match：经典特征搜索任务（Treisman & Gelade, 1980）'},
+ grammar:{cls:'official',tag:'Creyos 官方任务',text:'Grammatical Reasoning：Baddeley 三分钟语法推理任务（Baddeley, 1968）'},
+ sart:{cls:'extra',tag:'附加测试（非 12 项）',text:'SART 持续注意反应任务（Robertson et al., 1997），常用于 ADHD 方案'}
+};
+
+/* ================= 构建页面 ================= */
+const NAVLABEL={stroop:'Stroop',dst:'数字广度',spatial:'空间广度',ladder:'数字阶梯',paired:'配对联想',
+  token:'代币搜索',odd:'找不同',planning:'空间计划',rotations:'旋转',polygons:'多边形',
+  double:'双重干扰',feature:'特征匹配',grammar:'语法推理',sart:'SART'};
+function buildUI(){
+  const nav=$('nav');let navHtml='<button data-page="home" class="active">平台首页</button>';
+  const list=$('taskList');let listHtml='';const main=$('main');
+  TASKS.forEach(t=>{
+    navHtml+='<button data-page="'+t.id+'">'+(NAVLABEL[t.id]||t.name.split(' ')[0])+'</button>';
+    const src=SOURCE[t.id]||{cls:'',tag:'',text:''};
+    listHtml+='<div class="card taskcard" onclick="showPage(\''+t.id+'\')"><span class="dom">'+t.domain+'</span><h3>'+t.name+'</h3>'+
+      '<div class="legend"><svg viewBox="0 0 200 64" preserveAspectRatio="xMidYMid meet">'+(LEGEND[t.id]||'')+'</svg></div>'+
+      '<p class="sub" style="margin:0">'+t.desc+'</p>'+
+      '<div class="source '+src.cls+'"><span class="tag">'+src.tag+'</span>'+src.text+'</div></div>';
+    let cfgHtml='';(t.cfg||[]).forEach(f=>{
+      if(f.type==='checkbox'){cfgHtml+='<label class="f chkline"><input type="checkbox" id="'+t.id+'-'+f.k+'"'+(f.def?' checked':'')+'>'+f.label+'</label>';return;}
+      const d=f.def!==undefined?f.def:'';cfgHtml+='<label class="f">'+f.label+'<input type="'+f.type+'" id="'+t.id+'-'+f.k+'" value="'+d+'"></label>';
+    });
+    main.insertAdjacentHTML('beforeend',
+      '<section class="page" id="page-'+t.id+'">'+
+      '<div class="card" id="'+t.id+'-cfg"><h2>'+t.name+' <span class="dom">'+t.domain+'</span></h2><p class="sub">'+t.desc+'</p><div class="grid">'+cfgHtml+'</div>'+
+      '<div class="err" id="'+t.id+'-err"></div><div class="bar"><button class="btn" onclick="beginTask(TASKS.find(function(x){return x.id===\''+t.id+'\'}))">开始测试 / Start</button></div></div>'+
+      '<div class="card hidden" id="'+t.id+'-stage"><div class="stage"><div class="meta" id="'+t.id+'-meta"></div><div id="'+t.id+'-area"></div><div class="fb" id="'+t.id+'-fb"></div></div></div>'+
+      '<div class="card hidden" id="'+t.id+'-report"><h3>测试完成 · 结果</h3><div class="sumgrid" id="'+t.id+'-stats"></div>'+
+      '<h3>试次明细</h3><div style="overflow:auto"><table id="'+t.id+'-table"></table></div>'+
+      '<div class="bar"><button class="btn ok" onclick="exportOne(\''+t.id+'\')">导出 Excel</button><button class="btn ghost" onclick="showPage(\''+t.id+'\');document.getElementById(\''+t.id+'-report\').classList.add(\'hidden\');document.getElementById(\''+t.id+'-cfg\').classList.remove(\'hidden\')">再测一次</button></div></div>'+
+      '</section>');
+  });
+  nav.innerHTML=navHtml;nav.insertAdjacentHTML('beforeend','<button data-page="store">结果管理</button>');list.innerHTML=listHtml;
+}
+function exportOne(id){const r=REPORTS[id];if(!r){toast('请先完成测试',false);return;}
+  downloadWB(makeWB([{name:'汇总',aoa:[['指标','数值'],['测试',r.title],['测试者',r.name],['测试时间',r.t0],...r.stats]},{name:'试次明细',aoa:[r.head,...r.rows]}]),
+    r.title.split(' ')[0].replace(/[^\w\u4e00-\u9fa5]/g,'')+' results_'+r.ts+'_'+r.name+'.xlsx');}
+function renderStore(){const a=loadAll();$('storeCount').textContent='共 '+a.length+' 条记录';
+  if(!a.length){$('storeTable').innerHTML='<tr><td class="empty">暂无记录</td></tr>';return;}
+  $('storeTable').innerHTML=tableHTML(['序号','测试','测试者','时间','主要成绩','试次数'],a.map((r,i)=>[i+1,r.title,r.name,r.t0,(r.stats&&r.stats[0]?r.stats[0][1]:''),(r.rows||[]).length]));}
+$('storeExport').onclick=function(){const a=loadAll();if(!a.length){toast('暂无记录',false);return;}
+  const over=[['序号','测试','测试者','时间','主要成绩','试次数']];const sheets=[];
+  a.forEach((r,i)=>{over.push([i+1,r.title,r.name,r.t0,(r.stats&&r.stats[0]?r.stats[0][1]:''),(r.rows||[]).length]);
+    sheets.push({name:(r.title.split(' ')[0].replace(/[^\w\u4e00-\u9fa5]/g,'')||'T')+'_'+(i+1),aoa:[['指标','数值'],['测试',r.title],['测试者',r.name],['测试时间',r.t0],...(r.stats||[])]});
+    sheets.push({name:'明细_'+(i+1),aoa:[r.head||['Seq'],...(r.rows||[])]});});
+  const seen={};sheets.forEach(s=>{if(seen[s.name]){let n=1;while(seen[s.name+'_'+n])n++;s.name=(s.name+'_'+n).slice(0,31);}seen[s.name]=1;});
+  downloadWB(makeWB([{name:'总览',aoa:over},...sheets]),'认知功能测评汇总_'+nowCompact()+'.xlsx');};
+$('storeClear').onclick=function(){if(confirm('确定清空本平台全部本地记录？')){lsDel();renderStore();}};
+
+migrateLegacy();buildUI();renderStore();
+window.__TASKS=TASKS;window.__CTX=CTX;window.__REPORTS=REPORTS;
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# 授权许可 / LICENSE
+
+**Copyright © 2026 Shisheng Chen. All rights reserved.**
+
+本授权适用于「认知功能测评系统 / Cognitive Assessment System」（以下简称"本软件"）。
+本软件**不采用任何开源许可证**，为作者保留全部权利的受限使用授权。
+
+---
+
+## 一、个人使用（须经授权）
+
+个人、教学或学术研究目的使用本软件，**须事先联系作者并取得书面授权**。
+
+未经作者书面许可，不得复制、安装、修改、分发、公开展示、再发布或部署本软件的全部或部分内容（包括从 GitHub 仓库下载后自用）。
+
+**联系作者**：请通过本 GitHub 仓库的 Issues / Discussions，或作者公开的个人联系方式与 Shisheng Chen 联系，说明使用目的、使用场景与联系方式，经作者确认后方可使用。
+
+## 二、商业使用（禁止）
+
+**严禁任何形式的商业使用**，包括但不限于：
+
+- 出售、出租、许可或任何以牟利为目的的提供；
+- 在医院、诊所、企业、培训机构等商业或经营性场景中部署使用；
+- 作为收费测评、付费课程、咨询服务或 SaaS / 在线服务对外提供；
+- 为商业产品开发、集成或提供功能；
+- 删除、隐匿或篡改版权声明与来源标注后进行分发。
+
+本许可不授予任何商业权利；任何商业用途均属未授权使用。
+
+## 三、权利保留
+
+除作者按上述条款书面明确授予的有限个人使用权外，本软件的全部权利（含著作权、复制权、修改权、发行权、展览权、信息网络传播权及改编权）均由 Shisheng Chen 保留。
+
+## 四、第三方组件与商标声明
+
+- 本软件附带 `xlsx.full.min.js`（SheetJS），其版权归 SheetJS 所有，依其自身许可条款使用；本许可不覆盖该第三方组件。
+- "Creyos"、"Cambridge Brain Sciences" 为 Creyos Health Inc. 的商标。本软件为独立研究与教育用途的本地化实现，非 Creyos 官方产品，不提供常模百分位或临床诊断，亦与 Creyos Health Inc. 无隶属或背书关系。
+
+## 五、免责声明
+
+本软件按"现状"（AS IS）提供，不附带任何明示或默示的担保，包括但不限于适销性、特定用途适用性与不侵权保证。使用者应自行评估其适用性并承担全部使用风险；作者不对因使用或无法使用本软件而产生的任何损失或后果承担责任。
+
+---
+
+## English Summary
+
+**Copyright © 2026 Shisheng Chen. All rights reserved.**
+
+This software is **not open source**. All rights are reserved by the author.
+
+1. **Personal use requires prior written permission from the author.** Contact Shisheng Chen via this repository's Issues / Discussions to request authorization before downloading, copying, modifying, or using the software for personal, educational, or academic research purposes.
+2. **Commercial use is strictly prohibited.** No sale, licensing, commercial deployment, paid service, SaaS offering, or integration into commercial products is permitted under any circumstance.
+3. **Third-party notice:** `xlsx.full.min.js` (SheetJS) is governed by its own license. "Creyos" and "Cambridge Brain Sciences" are trademarks of Creyos Health Inc.; this project is an independent local implementation and is not an official Creyos product.
+4. **Disclaimer:** Provided "AS IS" without warranty of any kind, for research and educational purposes only; not for clinical diagnosis.
