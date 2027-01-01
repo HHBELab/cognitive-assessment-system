@@ -2,7 +2,7 @@
 
 基于 Creyos（原 Cambridge Brain Sciences）12 项核心任务构建的本地离线认知测评平台，共集成 14 项任务，支持本地结果保存与 Excel 导出。
 
-> **授权提示：本项目采用 CC BY-NC-SA 4.0（与 openhrv 一致）：允许署名、非商业性使用与相同方式共享；商业使用须联系作者另行授权。详情见 [LICENSE](./LICENSE)。**
+> **授权提示：本项目采用 CC BY-NC-SA 4.0：允许署名、非商业性使用与相同方式共享；商业使用须联系作者另行授权。详情见 [LICENSE](./LICENSE)。**
 
 ---
 
@@ -32,7 +32,7 @@
 
 ## 授权与联系
 
-**Copyright © 2026 Shisheng Chen.** 本项目采用 [Creative Commons 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)，与 [openhrv](https://github.com/HHBELab/openhrv) 保持一致。
+**Copyright © 2026 Shisheng Chen.** 本项目采用 [Creative Commons 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。
 
 - **署名 (BY)**：使用、修改或再分发时须注明原作者与来源，并标明是否作了修改。
 - **非商业性使用 (NC)**：不得用于商业目的或商业获利。
