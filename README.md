@@ -2,7 +2,7 @@
 
 基于 Creyos（原 Cambridge Brain Sciences）12 项核心任务构建的本地离线认知测评平台，共集成 14 项任务，支持本地结果保存与 Excel 导出。
 
-> **授权提示：本软件非开源。个人使用须事先联系作者取得授权，严禁任何商业使用。详情见 [LICENSE](./LICENSE)。**
+> **授权提示：本项目采用 CC BY-NC-SA 4.0（与 openhrv 一致）：允许署名、非商业性使用与相同方式共享；商业使用须联系作者另行授权。详情见 [LICENSE](./LICENSE)。**
 
 ---
 
@@ -19,7 +19,7 @@
 |---|---|
 | `index.html` | 平台主页面（全部界面、任务逻辑、样式） |
 | `xlsx.full.min.js` | 本地 SheetJS 库，Excel 导出所必需，**请勿删除** |
-| `LICENSE` | 授权条款：个人使用须经作者授权，禁止商业使用 |
+| `LICENSE` | CC BY-NC-SA 4.0 许可协议（与 openhrv 相同） |
 | `README.md` | 本说明文件 |
 
 ## 使用方法
@@ -32,12 +32,14 @@
 
 ## 授权与联系
 
-**Copyright © 2026 Shisheng Chen. All rights reserved.**
+**Copyright © 2026 Shisheng Chen.** 本项目采用 [Creative Commons 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)，与 [openhrv](https://github.com/HHBELab/openhrv) 保持一致。
 
-- **个人 / 教学 / 科研使用**：须事先联系作者并取得书面授权。请通过本仓库 Issues / Discussions 与作者联系。
-- **商业使用**：严格禁止，包括销售、商业机构部署、收费服务、SaaS 及商业产品集成等。
+- **署名 (BY)**：使用、修改或再分发时须注明原作者与来源，并标明是否作了修改。
+- **非商业性使用 (NC)**：不得用于商业目的或商业获利。
+- **相同方式共享 (SA)**：基于本作品产生的衍生作品须以相同协议发布。
+- **商用授权**：如需商业使用，请通过本仓库 Issues / Discussions 联系作者另行取得许可。
 
-完整条款见 [LICENSE](./LICENSE)。
+完整中文要点与英文法律文本见 [LICENSE](./LICENSE)。
 
 ## 免责声明
 
